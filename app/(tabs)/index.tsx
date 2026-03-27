@@ -1,98 +1,132 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useCart } from '../../context/CartContext';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export const produtos = [
+  { 
+    id: '1', 
+    nome: 'Notebook', 
+    preco: 3890,
+    descricao: 'Notebook potente com processador Intel i7, 16GB RAM e SSD 512GB. Ideal para trabalho e estudos.'
+  },
+  { 
+    id: '2', 
+    nome: 'Mouse', 
+    preco: 180,
+    descricao: 'Mouse sem fio ergonômico com autonomia de 12 meses. Conexão USB receiver plug-and-play.'
+  },
+  { 
+    id: '3', 
+    nome: 'Teclado', 
+    preco: 240,
+    descricao: 'Teclado mecânico compacto com switches silenciosos. Layout ABNT2 e retroiluminação RGB.'
+  },
+];
 
-export default function HomeScreen() {
+export default function Index() {
+  const router = useRouter();
+  const { cart, total, renderCount } = useCart();
+
+  const totalItens = cart.reduce((acc, item) => acc + item.quantidade, 0);
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <View style={styles.container}>
+      <Text style={styles.title}>🛍️ Loja</Text>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      {/* Indicador de renders via useRef */}
+      <Text style={styles.renderInfo}>
+        Renders do contexto: {renderCount.current}
+      </Text>
+
+      <FlatList
+        data={produtos}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <TouchableOpacity
+            style={styles.card}
+            onPress={() => router.push(`/produto/${item.id}`)}
+          >
+            <Text style={styles.nomeProduto}>{item.nome}</Text>
+            <Text style={styles.precoProduto}>
+              R$ {item.preco.toLocaleString('pt-BR')}
+            </Text>
+            <Text style={styles.verDetalhes}>Ver detalhes →</Text>
+          </TouchableOpacity>
+        )}
+        contentContainerStyle={{ paddingBottom: 24 }}
+      />
+
+      {/* Carrinho resumido */}
+      <View style={styles.cartBar}>
+        <Text style={styles.cartText}>
+          🛒 {totalItens} {totalItens === 1 ? 'item' : 'itens'}
+        </Text>
+        <Text style={styles.cartTotal}>
+          Total: R$ {total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+        </Text>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  container: {
+    flex: 1,
+    backgroundColor: '#0f0f1a',
+    paddingHorizontal: 16,
+    paddingTop: 24,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#e0e0ff',
+    marginBottom: 4,
+  },
+  renderInfo: {
+    fontSize: 11,
+    color: '#555577',
+    marginBottom: 16,
+  },
+  card: {
+    backgroundColor: '#1a1a2e',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 12,
+    borderLeftWidth: 4,
+    borderLeftColor: '#7c6bff',
+  },
+  nomeProduto: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#e0e0ff',
+  },
+  precoProduto: {
+    fontSize: 15,
+    color: '#7c6bff',
+    marginTop: 4,
+  },
+  verDetalhes: {
+    fontSize: 13,
+    color: '#888aaa',
+    marginTop: 8,
+  },
+  cartBar: {
+    backgroundColor: '#1a1a2e',
+    borderTopWidth: 1,
+    borderTopColor: '#2a2a4a',
+    paddingVertical: 14,
+    paddingHorizontal: 16,
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 8,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  cartText: {
+    color: '#aaaacc',
+    fontSize: 14,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  cartTotal: {
+    color: '#7c6bff',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
 });

@@ -33,7 +33,6 @@ export default function Index() {
     <View style={styles.container}>
       <Text style={styles.title}>🛍️ Loja</Text>
 
-      {/* Indicador de renders via useRef */}
       <Text style={styles.renderInfo}>
         Renders do contexto: {renderCount.current}
       </Text>
@@ -56,7 +55,6 @@ export default function Index() {
         contentContainerStyle={{ paddingBottom: 24 }}
       />
 
-      {/* Carrinho resumido */}
       <View style={styles.cartBar}>
         <Text style={styles.cartText}>
           🛒 {totalItens} {totalItens === 1 ? 'item' : 'itens'}
